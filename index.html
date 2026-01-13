@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Crazy Alarm</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* ১. বেসিক সেটআপ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        body {
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            /* গ্রিড ব্যাকগ্রাউন্ড তৈরি করা */
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* ২. মেইন কন্টেইনার (নীল বর্ডার ওয়ালা বক্স) */
+        .alarm-container {
+            width: 350px;
+            padding: 40px 20px;
+            border: 2px solid #0ff; /* Cyan color */
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            /* নিয়ন গ্লো এফেক্ট */
+            box-shadow: 0 0 20px #0ff, inset 0 0 20px #0ff;
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            color: #0ff;
+            text-transform: uppercase;
+            font-size: 2rem;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px #0ff;
+        }
+
+        /* ৩. টাইম ইনপুট বা ডিসপ্লে (গোলাপি বর্ডার) */
+        .time-display {
+            border: 2px solid #ff00ff; /* Magenta color */
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 0 15px #ff00ff, inset 0 0 10px #ff00ff;
+            color: #ff00ff;
+            font-size: 2rem;
+            background: transparent;
+            width: 100%;
+            text-align: center;
+            outline: none;
+        }
+
+        /* ইনপুট ফিল্ডের কালার ঠিক করা */
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+
+        /* ৪. বাটন (সবুজ রঙের) */
+        .btn-monitor {
+            width: 100%;
+            padding: 15px;
+            background-color: #00ff00; /* Lime Green */
+            border: none;
+            border-radius: 10px;
+            color: #000;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 0 20px #00ff00;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn-monitor:hover {
+            background-color: #fff;
+            box-shadow: 0 0 30px #00ff00;
+        }
+
+        .btn-monitor:active {
+            transform: scale(0.98);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="alarm-container">
+        <h1>Alarm</h1>
+        
+        <input type="time" id="alarmTime" class="time-display">
+
+        <button id="actionBtn" class="btn-monitor" onclick="toggleAlarm()">Set Alarm</button>
+    </div>
+
+    <audio id="alarmSound" src="https://assets.mixkit.co/active_storage/sfx/995/995-preview.mp3" preload="auto"></audio>
+
+    <script>
+        let alarmInterval;
+        let isMonitoring = false;
+        const alarmInput = document.getElementById('alarmTime');
+        const btn = document.getElementById('actionBtn');
+        const audio = document.getElementById('alarmSound');
+
+        function toggleAlarm() {
+            if (!isMonitoring) {
+                // অ্যালার্ম সেট করা হচ্ছে
+                if(alarmInput.value === "") {
+                    alert("দয়া করে একটি সময় সিলেক্ট করুন!");
+                    return;
+                }
+                
+                startMonitoring();
+                btn.innerText = "MONITORING...";
+                btn.style.backgroundColor = "#00ff00"; // Green
+                btn.style.boxShadow = "0 0 20px #00ff00";
+                alarmInput.disabled = true; // ইনপুট লক করে দেওয়া
+                isMonitoring = true;
+            } else {
+                // অ্যালার্ম বন্ধ বা রিসেট করা হচ্ছে
+                stopMonitoring();
+                btn.innerText = "SET ALARM";
+                btn.style.backgroundColor = "#00ff00";
+                alarmInput.disabled = false; // ইনপুট আনলক
+                isMonitoring = false;
+                audio.pause();
+                audio.currentTime = 0;
+            }
+        }
+
+        function startMonitoring() {
+            alarmInterval = setInterval(() => {
+                const now = new Date();
+                
+                // বর্তমান সময় বের করা (HH:MM ফরম্যাটে)
+                let hours = String(now.getHours()).padStart(2, '0');
+                let minutes = String(now.getMinutes()).padStart(2, '0');
+                const currentTime = `${hours}:${minutes}`;
+
+                // যদি বর্তমান সময় আর অ্যালার্মের সময় মিলে যায়
+                if (currentTime === alarmInput.value) {
+                    playAlarm();
+                }
+            }, 1000); // প্রতি সেকেন্ডে চেক করবে
+        }
+
+        function stopMonitoring() {
+            clearInterval(alarmInterval);
+        }
+
+        function playAlarm() {
+            audio.play();
+            btn.innerText = "STOP ALARM";
+            btn.style.backgroundColor = "red";
+            btn.style.boxShadow = "0 0 30px red";
+        }
+    </script>
+
+</body>
+</html>
